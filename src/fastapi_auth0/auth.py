@@ -110,6 +110,8 @@ class Auth0:
     authcode_scheme: OAuth2AuthorizationCodeBearer
     oidc_scheme: OpenIdConnect
 
+    lazy_init: bool
+
     def __init__(
         self,
         domain: str,
@@ -119,6 +121,7 @@ class Auth0:
         scope_auto_error: bool = True,
         email_auto_error: bool = False,
         auth0user_model: type[Auth0User] = Auth0User,
+        lazy_init: bool = False,
     ):
         if not scopes:
             scopes = {}
@@ -134,7 +137,10 @@ class Auth0:
         self.auth0_user_model = auth0user_model
 
         self.algorithms = ["RS256"]
-        self._init_from_jwks()
+        self.lazy_init = lazy_init
+        self.jwks = None
+        if not lazy_init:
+            self._init_from_jwks()
 
     def _init_from_jwks(self):
         r = urllib.request.urlopen(f"https://{self.domain}/.well-known/jwks.json")
@@ -175,6 +181,10 @@ class Auth0:
         Not to be called directly, but to be placed within a Depends() or Security() wrapper.
         Example: def path_op_func(user: Auth0User = Security(auth.get_user)).
         """
+        if not self.jwks and self.lazy_init:
+            logger.warning("Initializing JWKS lazily")
+            self._init_from_jwks()
+
         if creds is None:
             if self.auto_error:
                 # See HTTPBearer from FastAPI:
