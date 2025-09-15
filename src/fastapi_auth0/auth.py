@@ -43,9 +43,13 @@ class HTTPAuth0Error(BaseModel):
     detail: str
 
 
-unauthenticated_response: dict[int, dict[str, Any]] = {401: {"model": HTTPAuth0Error}}
-unauthorized_response: dict[int, dict[str, Any]] = {403: {"model": HTTPAuth0Error}}
-security_responses: dict[int, dict[str, Any]] = {
+unauthenticated_response: dict[int | str, dict[str, Any]] = {
+    401: {"model": HTTPAuth0Error}
+}
+unauthorized_response: dict[int | str, dict[str, Any]] = {
+    403: {"model": HTTPAuth0Error}
+}
+security_responses: dict[int | str, dict[str, Any]] = {
     **unauthenticated_response,
     **unauthorized_response,
 }
@@ -104,7 +108,7 @@ class Auth0:
     scope_auto_error: bool
     email_auto_error: bool
     auth0_user_model: type[Auth0User]
-    jwks: JwksDict
+    jwks: JwksDict | None
     implicit_scheme: OAuth2ImplicitBearer
     password_scheme: OAuth2PasswordBearer
     authcode_scheme: OAuth2AuthorizationCodeBearer
@@ -142,7 +146,7 @@ class Auth0:
         if not lazy_init:
             self._init_from_jwks()
 
-    def _init_from_jwks(self):
+    def _init_from_jwks(self) -> None:
         r = urllib.request.urlopen(f"https://{self.domain}/.well-known/jwks.json")
         self.jwks: JwksDict = json.loads(r.read())
 
@@ -184,6 +188,8 @@ class Auth0:
         if not self.jwks and self.lazy_init:
             logger.warning("Initializing JWKS lazily")
             self._init_from_jwks()
+        elif not self.jwks:
+            raise ValueError("JWKS not initialized and lazy_init is False")
 
         if creds is None:
             if self.auto_error:
