@@ -22,9 +22,7 @@ from typing_extensions import TypedDict
 
 logger = logging.getLogger("fastapi_auth0")
 
-auth0_rule_namespace: str = os.getenv(
-    "AUTH0_RULE_NAMESPACE", "https://github.com/dorinclisu/fastapi-auth0"
-)
+auth0_rule_namespace: str = os.getenv("AUTH0_RULE_NAMESPACE", "com.calderapbc.auth")
 
 
 class Auth0UnauthenticatedException(HTTPException):
