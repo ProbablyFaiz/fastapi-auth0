@@ -1,7 +1,7 @@
 
 [project]
 name = "fastapi-auth0"
-version = "0.6.2"
+version = "0.6.3"
 description = "Easy auth0.com integration for FastAPI - internal Caldera PBC fork"
 readme = "README.md"
 requires-python = ">=3.7"
