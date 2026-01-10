@@ -57,6 +57,7 @@ class Auth0User(BaseModel):
     id: str = Field(..., alias="sub")
     permissions: list[str] | None = None
     email: str | None = Field(None, alias=f"{auth0_rule_namespace}/email")  # type: ignore [literal-required]
+    name: str | None = Field(None, alias=f"{auth0_rule_namespace}/name")  # type: ignore [literal-required]
 
 
 class Auth0HTTPBearer(HTTPBearer):
